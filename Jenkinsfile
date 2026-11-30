@@ -1,5 +1,5 @@
-node{
-  def app
+node {
+    def app
 
     stage('Clone') {
         checkout scm
@@ -10,13 +10,16 @@ node{
     }
 
     stage('Run image') {
-        docker.image('xavki/nginx').withRun('-p 80:80') { c ->
+        app.withRun('-p 82:80') { c ->
+            sh 'docker ps'
 
-        sh 'docker ps'
+            def containerIp = sh(
+                script: "docker inspect -f '{{range.NetworkSettings.Networks}}{{.IPAddress}}{{end}}' ${c.id}",
+                returnStdout: true
+            ).trim()
 
-        sh 'curl localhost'
-
+            sh "curl -s http://${containerIp}:80 | head -n 5"
+        }
     }
-
-    }
+}
     
